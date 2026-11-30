@@ -6,6 +6,8 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"syscall"
+	"time"
 	"unicode/utf8"
 
 	"github.com/travisennis/cake-compact/internal/cakecli"
@@ -46,6 +48,11 @@ type CommandSummarizer struct {
 // Summarize runs the command.
 func (s CommandSummarizer) Summarize(ctx context.Context, transcript string) (string, cakecli.Usage, error) {
 	cmd := exec.CommandContext(ctx, "sh", "-c", s.Command)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error {
+		return syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+	}
+	cmd.WaitDelay = 2 * time.Second
 	cmd.Stdin = strings.NewReader(transcript)
 	var stdout, stderr strings.Builder
 	cmd.Stdout = &stdout
