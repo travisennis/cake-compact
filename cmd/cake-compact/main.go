@@ -35,7 +35,10 @@ func main() {
 	os.Exit(runCLI(os.Args[1:]))
 }
 
-const baseVersion = "cake-compact 0.1.0 (proof of concept)"
+// version is overridden by release ldflags.
+var version = "0.1.0"
+
+var baseVersion = "cake-compact " + version + " (proof of concept)"
 
 func versionText(info *debug.BuildInfo) string {
 	if info == nil {

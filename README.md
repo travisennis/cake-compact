@@ -243,6 +243,40 @@ fork project the newest checkpoint as the historical summary plus retained
 tail, exactly as Cake's projector does. `cake replay` still shows the raw
 transcript because it re-emits stored records verbatim.
 
+## Install
+
+Prebuilt binaries are published on the
+[releases page](https://github.com/travisennis/cake-compact/releases). Each
+`v*` release ships macOS and Linux archives for `amd64` and `arm64`, plus
+`checksums.txt`.
+
+```bash
+version=v0.1.0
+os=$(uname -s | tr '[:upper:]' '[:lower:]')
+arch=$(uname -m)
+[ "$arch" = x86_64 ] && arch=amd64
+[ "$arch" = aarch64 ] && arch=arm64
+base="https://github.com/travisennis/cake-compact/releases/download/$version"
+archive="cake-compact_${version#v}_${os}_${arch}.tar.gz"
+curl -fsSLO "$base/$archive"
+curl -fsSLO "$base/checksums.txt"
+grep -F "  $archive" checksums.txt | shasum -a 256 -c -   # macOS
+# Linux: grep -F "  $archive" checksums.txt | sha256sum -c -
+mkdir -p "$HOME/.local/bin"
+tar -xzf "$archive"
+install -m 755 cake-compact "$HOME/.local/bin/cake-compact"
+```
+
+With Go:
+
+```bash
+go install github.com/travisennis/cake-compact/cmd/cake-compact@v0.1.0
+```
+
+`cake-compact` still needs a Cake build with the checkpoint verb and
+`--no-runtime-context`; the version flag reports the release tag and the
+embedded revision.
+
 ## Build
 
 ```sh
@@ -600,3 +634,7 @@ checkpoint support in place. Sessions that received a checkpoint keep their raw
 history and the appended record; checkpoints with measurement fields need a
 Cake binary that knows them to resume. Sessions compacted with `-fork` can be
 deleted as ordinary session files, and the source sessions remain untouched.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
